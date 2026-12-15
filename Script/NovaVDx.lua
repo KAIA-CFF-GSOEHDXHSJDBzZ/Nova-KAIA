@@ -1,5 +1,5 @@
 do
--- BEGIN Nexara Auto Parry backend (backend-only; no Nexara UI)
+-- [[  มึงใครวะ   ]]
 local IS_SAFE_EXEC_MODE = false
 pcall(function()
     local names = {}
@@ -43873,7 +43873,7 @@ function RunMainScript()
             end,
         })
         OwQuNnzv:AddCheckbox("NexaraConstSpeedToggle", {
-            ["Text"] = "วิ่งไวถาวร (Nexara Constant Speed)",
+            ["Text"] = "วิ่งไวถาวร",
             ["Default"] = Config.Surv_ConstSpeedEnabled == true,
             ["Callback"] = function(value)
                 ctx.Combat.SetConstSpeedEnabled(value)
