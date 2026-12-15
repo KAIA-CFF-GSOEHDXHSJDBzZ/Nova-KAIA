@@ -26446,12 +26446,16 @@ AutoParry.GetTrackWindowLimits = LPH_NO_VIRTUALIZE(function(meta, tr, compPing, 
         local rawMaxPos = meta.maxPos or 0.85
         return rawMaxPos + (frameComp or 0), meta.maxRatio or 0.92
     end
-    local rawMaxPos = (meta and meta.maxPos) or 0.28
+    -- Normal swings often keep the attack track alive slightly longer than
+    -- the first hit frame. A wider window prevents late animation samples
+    -- from being discarded, while the recovery checks below still reject
+    -- idle/fatigue tracks.
+    local rawMaxPos = (meta and meta.maxPos) or 0.38
     local oneWay = math.clamp((compPing or 0) * 0.50, 0, 0.14)
     local kGrace = math.clamp((kLagSec or 0) * 0.35, 0, 0.08)
     local latTrim = math.clamp(oneWay + (frameComp or 0) * 0.55 - kGrace, 0, 0.14)
     local maxPos = math.max(0.14, rawMaxPos - latTrim)
-    local maxRatio = (meta and meta.maxRatio) or 0.42
+    local maxRatio = (meta and meta.maxRatio) or 0.58
     return maxPos, maxRatio
 end)
 AutoParry.LastDecisionTrace = AutoParry.LastDecisionTrace or {}
@@ -26928,7 +26932,10 @@ AutoParry.ShouldParrySwing = LPH_NO_VIRTUALIZE(function(kHrp, myHrp, maxRange, r
     else
         inHurtboxOverlap = (dist <= (1.2 + lagClipBonus)) or ((originGap or 999) <= 1.2)
     end
-    local closeNoAntiFakeBypass = (not antiFakeActive) and (dist <= 4.2)
+    -- Do not bypass the physical hitbox test merely because an attack
+    -- animation is playing several studs away. This was the main source of
+    -- parries firing when the killer's swing could not actually reach.
+    local closeNoAntiFakeBypass = (not antiFakeActive) and (dist <= 2.8)
     local pbDist = 7.8 + ((kLagSec >= 0.08) and math.clamp(kLagSec * 4.0, 0, 1.6) or 0.0)
     local isSpinTracking = false
     if Config.AutoParry_FacingCheck ~= false then
@@ -28286,7 +28293,7 @@ function AutoParry.Init()
                             end
                         end
                         if (targetTrack or isAlexChainsawRush or remoteSwingActive) then
-                            local remForCheck = isAlexChainsawRush and 0.34 or (targetTrack and targetTrackRem or math.max(0.02, 0.14 - remoteSwingElapsed))
+                            local remForCheck = isAlexChainsawRush and 0.34 or (targetTrack and targetTrackRem or math.max(0.03, 0.22 - remoteSwingElapsed))
                             local shouldParry, curDist, skipReason = AutoParry.ShouldParrySwing(kHrp, myHrp, kEffRange, remForCheck)
                             if shouldParry then
                                 if isAlexChainsawRush then
@@ -28308,7 +28315,7 @@ function AutoParry.Init()
                                 if not AutoParry.IsKillerSpinningToward(kChar, kHrp, myHrp) then
                                     if targetTrack and (not isTargetSkill) and targetTrackElapsed >= 0.20 then
                                         AutoParry.ResolvedTracks[targetTrack] = true
-                                    elseif remoteSwingActive and (not targetTrack) and remoteSwingElapsed >= 0.14 then
+                                    elseif remoteSwingActive and (not targetTrack) and remoteSwingElapsed >= 0.22 then
                                         AutoParry.KillerRemoteSwingUntil[kChar] = nil
                                     end
                                 end
