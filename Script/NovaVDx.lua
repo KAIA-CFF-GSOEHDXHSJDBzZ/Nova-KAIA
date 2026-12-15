@@ -22280,8 +22280,11 @@ local GetTrackMeta = LPH_NO_VIRTUALIZE(function(tr)
     local isLongSkill = (aid == "109402730355822" or aid == "114699370608778" or aid == "98163597193511")
     local isSkillAnim = isChainsaw or isDarkSeverance or isLongSkill
     local minPos = isDarkSeverance and 0.45 or 0.0
-    local maxPos = isDarkSeverance and 0.95 or (isFast and 0.26 or (isChainsaw and 2.10 or (isLongSkill and 0.85 or 0.30)))
-    local maxRatio = isDarkSeverance and 0.92 or (isChainsaw and 0.88 or (isLongSkill and 0.80 or 0.45))
+    -- Keep fast attacks eligible for one more render sample. The previous
+    -- 0.26/0.30 cutoff could expire a normal swing before the remote and
+    -- animation observations arrived on the same frame.
+    local maxPos = isDarkSeverance and 0.95 or (isFast and 0.34 or (isChainsaw and 2.10 or (isLongSkill and 0.85 or 0.38)))
+    local maxRatio = isDarkSeverance and 0.92 or (isChainsaw and 0.88 or (isLongSkill and 0.80 or 0.58))
     meta = {
         aid = aid,
         anm = anm,
@@ -26935,7 +26938,9 @@ AutoParry.ShouldParrySwing = LPH_NO_VIRTUALIZE(function(kHrp, myHrp, maxRange, r
     -- Do not bypass the physical hitbox test merely because an attack
     -- animation is playing several studs away. This was the main source of
     -- parries firing when the killer's swing could not actually reach.
-    local closeNoAntiFakeBypass = (not antiFakeActive) and (dist <= 2.8)
+    -- Keep a small close-range fast path, but leave mid-range checks to the
+    -- physical hurtbox test so an out-of-reach swing is not parried.
+    local closeNoAntiFakeBypass = (not antiFakeActive) and (dist <= 3.35)
     local pbDist = 7.8 + ((kLagSec >= 0.08) and math.clamp(kLagSec * 4.0, 0, 1.6) or 0.0)
     local isSpinTracking = false
     if Config.AutoParry_FacingCheck ~= false then
@@ -44474,9 +44479,9 @@ function RunMainScript()
         MU_m1UmlXXDZ.owXHxWbmZx:AddLabel("เวอร์ชัน : 1.0.0")
         MU_m1UmlXXDZ.owXHxWbmZx:AddLabel("สคริปต์ : NovaHub")
         MU_m1UmlXXDZ.owXHxWbmZx:AddLabel("เกม : Violence District")
-        MU_m1UmlXXDZ.owXHxWbmZx:AddLabel("ฉันอยากให้คุณเข้าร่วมด้วยดิสคอร์ดกับเรา")
+        MU_m1UmlXXDZ.owXHxWbmZx:AddLabel("ยังเป็น เบต้า อยู่นะคับ")
         MU_m1UmlXXDZ.owXHxWbmZx:AddButton("ดิสคอร์ด", function()
-            local Nlx1_bNwMI = "https://discord.gg/frmyWDcvdR"
+            local Nlx1_bNwMI = "ยังไม่ทำ"
             pcall(function()
                 setclipboard(Nlx1_bNwMI)
             end)
