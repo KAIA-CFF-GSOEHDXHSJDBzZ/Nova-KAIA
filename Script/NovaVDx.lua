@@ -1,5 +1,5 @@
 do
--- [[  มึงใครวะ   ]]
+-- BEGIN Nexara Auto Parry backend (backend-only; no Nexara UI)
 local IS_SAFE_EXEC_MODE = false
 pcall(function()
     local names = {}
@@ -2808,8 +2808,8 @@ do
                             ApplyNexaraNameBlur(row.NameLabel, false)
                             ApplyNexaraNameBlur(row.UserLabel, false)
                             if Config.StreamerMode then
-                                row.NameLabel.Text = "★ NexaraScript"
-                                row.UserLabel.Text = "@NexaraScript"
+                                row.NameLabel.Text = "★ NovaScript"
+                                row.UserLabel.Text = "@NovaScript"
                             else
                                 row.NameLabel.Text = "★ " .. plr.DisplayName
                                 row.UserLabel.Text = "@" .. plr.Name
@@ -4255,7 +4255,7 @@ do
     -- NovaVD มี UI หลักฝังอยู่ในไฟล์แล้ว ไม่ควรหยุดทั้งสคริปต์เพียงเพราะ
     -- UI Nexara ภายนอกโหลดไม่ได้ ให้ใช้ UI ฝังตัวเป็น fallback แทน
     if type(customUiFn) ~= "function" then
-        warn("[NovaVD] ข้าม New_UI_Nexara ภายนอกและใช้ UI ที่ฝังอยู่ในไฟล์ (" .. tostring(uiLoadErr or "โหลดไม่สำเร็จ") .. ")")
+        warn("[NovaVD] ข้าม (" .. tostring(uiLoadErr or "โหลดไม่สำเร็จ") .. ")")
     end
 end
 local Nexara = {
@@ -22280,11 +22280,8 @@ local GetTrackMeta = LPH_NO_VIRTUALIZE(function(tr)
     local isLongSkill = (aid == "109402730355822" or aid == "114699370608778" or aid == "98163597193511")
     local isSkillAnim = isChainsaw or isDarkSeverance or isLongSkill
     local minPos = isDarkSeverance and 0.45 or 0.0
-    -- Keep fast attacks eligible for one more render sample. The previous
-    -- 0.26/0.30 cutoff could expire a normal swing before the remote and
-    -- animation observations arrived on the same frame.
-    local maxPos = isDarkSeverance and 0.95 or (isFast and 0.34 or (isChainsaw and 2.10 or (isLongSkill and 0.85 or 0.38)))
-    local maxRatio = isDarkSeverance and 0.92 or (isChainsaw and 0.88 or (isLongSkill and 0.80 or 0.58))
+    local maxPos = isDarkSeverance and 0.95 or (isFast and 0.26 or (isChainsaw and 2.10 or (isLongSkill and 0.85 or 0.30)))
+    local maxRatio = isDarkSeverance and 0.92 or (isChainsaw and 0.88 or (isLongSkill and 0.80 or 0.45))
     meta = {
         aid = aid,
         anm = anm,
@@ -26449,16 +26446,12 @@ AutoParry.GetTrackWindowLimits = LPH_NO_VIRTUALIZE(function(meta, tr, compPing, 
         local rawMaxPos = meta.maxPos or 0.85
         return rawMaxPos + (frameComp or 0), meta.maxRatio or 0.92
     end
-    -- Normal swings often keep the attack track alive slightly longer than
-    -- the first hit frame. A wider window prevents late animation samples
-    -- from being discarded, while the recovery checks below still reject
-    -- idle/fatigue tracks.
-    local rawMaxPos = (meta and meta.maxPos) or 0.38
+    local rawMaxPos = (meta and meta.maxPos) or 0.28
     local oneWay = math.clamp((compPing or 0) * 0.50, 0, 0.14)
     local kGrace = math.clamp((kLagSec or 0) * 0.35, 0, 0.08)
     local latTrim = math.clamp(oneWay + (frameComp or 0) * 0.55 - kGrace, 0, 0.14)
     local maxPos = math.max(0.14, rawMaxPos - latTrim)
-    local maxRatio = (meta and meta.maxRatio) or 0.58
+    local maxRatio = (meta and meta.maxRatio) or 0.42
     return maxPos, maxRatio
 end)
 AutoParry.LastDecisionTrace = AutoParry.LastDecisionTrace or {}
@@ -26561,12 +26554,12 @@ AutoParry.GetPredictedKillerLook = LPH_NO_VIRTUALIZE(function(kChar, kHrp, leadS
     return Vector3.new(math.sin(ang), 0, math.cos(ang))
 end)
 AutoParry.IsKillerFlickingAway = LPH_NO_VIRTUALIZE(function(kChar, kHrp, myHrp, trailPos, maxTrailDist, effLatency)
-    if not kChar or not kHrp or not myHrp then return false end
+    if not kChar or not kHrp or not myHrp then return false, nil, 0 end
     local toMe = Vector3.new(myHrp.Position.X - kHrp.Position.X, 0, myHrp.Position.Z - kHrp.Position.Z)
-    if toMe.Magnitude <= 1.8 then return false end
+    if toMe.Magnitude <= 1.8 then return false, 1.0, 0 end
     local toMeU = toMe.Unit
     local pLook, _, hrpLook = AutoParry.GetKillerLookVectors(kChar, kHrp)
-    if not hrpLook or hrpLook.Magnitude <= 0.01 then return false end
+    if not hrpLook or hrpLook.Magnitude <= 0.01 then return false, nil, 0 end
     local bestLook = hrpLook
     local bestDot = hrpLook:Dot(toMeU)
     if pLook and pLook.Magnitude > 0.01 then
@@ -26579,20 +26572,24 @@ AutoParry.IsKillerFlickingAway = LPH_NO_VIRTUALIZE(function(kChar, kHrp, myHrp, 
     if AutoParry.IsKillerSpinningToward(kChar, kHrp, myHrp) then
         local predLook = AutoParry.GetPredictedKillerLook(kChar, kHrp, (effLatency or 0.08) + 0.045)
         if predLook and predLook:Dot(toMeU) >= 0.35 then
-            return false
+            return false, bestDot, 0
         end
     end
     local maxTrDist = math.clamp(tonumber(maxTrailDist) or 8.5, 6.2, 10.5)
     if trailPos and (trailPos - myHrp.Position).Magnitude >= 0.45 then
         local toTr = Vector3.new(trailPos.X - kHrp.Position.X, 0, trailPos.Z - kHrp.Position.Z)
         if toTr.Magnitude <= maxTrDist and (toTr.Magnitude <= 2.2 or bestLook:Dot(toTr.Unit) >= 0.30) then
-            return false
+            return false, bestDot, 0
         end
     end
-    if bestDot < 0.25 then return true end
+
+    -- A low facing dot alone is not proof of a fake swing: the killer may simply be
+    -- looking elsewhere. Require measurable rotation away from the survivor.
+    if bestDot >= 0.42 then return false, bestDot, 0 end
     local snap = AutoParry.GetKillerServerState and AutoParry.GetKillerServerState(kChar, kHrp) or nil
     local rate = 0
-    if snap then
+    local snapAge = snap and (tick() - (snap.time or 0)) or math.huge
+    if snap and snapAge <= 0.16 then
         local yv = tonumber(snap.yawVel) or 0
         local iyv = tonumber(snap.instYawVel) or 0
         rate = (math.abs(iyv) > math.abs(yv)) and iyv or yv
@@ -26600,11 +26597,27 @@ AutoParry.IsKillerFlickingAway = LPH_NO_VIRTUALIZE(function(kChar, kHrp, myHrp, 
     if math.abs(rate) < 0.2 then
         rate = tonumber(kHrp.AssemblyAngularVelocity.Y) or 0
     end
-    if math.abs(rate) < 3.0 then return false end
+    local absRate = math.abs(rate)
+    local minRate = (bestDot < 0.12) and 2.35 or 2.85
+    if absRate < minRate then return false, bestDot, rate end
+
+    -- Fast movement directly toward the survivor is stronger evidence of a real threat
+    -- than a brief look-direction mismatch.
+    local vel = AutoParry.GetKillerDerivedVel and AutoParry.GetKillerDerivedVel(kChar, kHrp) or Vector3.zero
+    local flatVel = Vector3.new(vel.X, 0, vel.Z)
+    local closing = flatVel:Dot(toMeU)
+    if closing >= 10.0 and toMe.Magnitude <= maxTrDist then
+        return false, bestDot, rate
+    end
+
     local lookAng = math.atan2(bestLook.X, bestLook.Z)
     local toMeAng = math.atan2(toMeU.X, toMeU.Z)
     local angErr = ((toMeAng - lookAng + math.pi) % (2 * math.pi)) - math.pi
-    return (rate * angErr) < 0 and bestDot < 0.45
+    local turnTowardScore = rate * angErr
+    if turnTowardScore >= -0.08 then
+        return false, bestDot, rate
+    end
+    return bestDot < 0.45, bestDot, rate
 end)
 AutoParry.GetAntiFakeHoldSec = LPH_NO_VIRTUALIZE(function(kChar, kHrp, myHrp, effectiveLatency, isSkill, isLunge)
     -- Skills have their own timing windows; do not add a survivor-style hold to them.
@@ -26935,12 +26948,7 @@ AutoParry.ShouldParrySwing = LPH_NO_VIRTUALIZE(function(kHrp, myHrp, maxRange, r
     else
         inHurtboxOverlap = (dist <= (1.2 + lagClipBonus)) or ((originGap or 999) <= 1.2)
     end
-    -- Do not bypass the physical hitbox test merely because an attack
-    -- animation is playing several studs away. This was the main source of
-    -- parries firing when the killer's swing could not actually reach.
-    -- Keep a small close-range fast path, but leave mid-range checks to the
-    -- physical hurtbox test so an out-of-reach swing is not parried.
-    local closeNoAntiFakeBypass = (not antiFakeActive) and (dist <= 3.35)
+    local closeNoAntiFakeBypass = (not antiFakeActive) and (dist <= 4.2)
     local pbDist = 7.8 + ((kLagSec >= 0.08) and math.clamp(kLagSec * 4.0, 0, 1.6) or 0.0)
     local isSpinTracking = false
     if Config.AutoParry_FacingCheck ~= false then
@@ -26958,11 +26966,19 @@ AutoParry.ShouldParrySwing = LPH_NO_VIRTUALIZE(function(kHrp, myHrp, maxRange, r
                     AutoParry.AntiFakeState[kChar] = afState
                 end
                 local nowAF = os.clock()
-                local flickAway = AutoParry.IsKillerFlickingAway(kChar, kHrp, myHrp, trailPos, reach, effPing)
+                local flickAway, facingDot = AutoParry.IsKillerFlickingAway(kChar, kHrp, myHrp, trailPos, reach, effPing)
                 if flickAway then
                     local hold = AutoParry.GetAntiFakeHoldSec(kChar, kHrp, myHrp, effPing, false, isLunging)
                     afState.lastSeen = nowAF
                     afState.flickUntil = math.max(afState.flickUntil or 0, nowAF + hold)
+                elseif (facingDot and facingDot >= 0.42)
+                    or isSpinning
+                    or ((hitboxThreat == true) and (obbGap or 999) <= 0.85)
+                    or (closingSpd or 0) >= 10.0 then
+                    -- Cancel the pending fake-swing hold as soon as the killer turns back
+                    -- toward the survivor or produces a close, forward-moving hitbox threat.
+                    afState.flickUntil = 0
+                    afState.lastSeen = 0
                 elseif (afState.flickUntil or 0) <= nowAF then
                     afState.flickUntil = 0
                     afState.lastSeen = 0
@@ -28298,7 +28314,7 @@ function AutoParry.Init()
                             end
                         end
                         if (targetTrack or isAlexChainsawRush or remoteSwingActive) then
-                            local remForCheck = isAlexChainsawRush and 0.34 or (targetTrack and targetTrackRem or math.max(0.03, 0.22 - remoteSwingElapsed))
+                            local remForCheck = isAlexChainsawRush and 0.34 or (targetTrack and targetTrackRem or math.max(0.02, 0.14 - remoteSwingElapsed))
                             local shouldParry, curDist, skipReason = AutoParry.ShouldParrySwing(kHrp, myHrp, kEffRange, remForCheck)
                             if shouldParry then
                                 if isAlexChainsawRush then
@@ -28320,7 +28336,7 @@ function AutoParry.Init()
                                 if not AutoParry.IsKillerSpinningToward(kChar, kHrp, myHrp) then
                                     if targetTrack and (not isTargetSkill) and targetTrackElapsed >= 0.20 then
                                         AutoParry.ResolvedTracks[targetTrack] = true
-                                    elseif remoteSwingActive and (not targetTrack) and remoteSwingElapsed >= 0.22 then
+                                    elseif remoteSwingActive and (not targetTrack) and remoteSwingElapsed >= 0.14 then
                                         AutoParry.KillerRemoteSwingUntil[kChar] = nil
                                     end
                                 end
@@ -29019,7 +29035,7 @@ local function UnloadScript()
     end)
     _G.Nexara_VD_Cleanup = nil
     _G.Nexara_VD_Unload = nil
-    print("[Nexara] Violence District unloaded successfully.")
+    print("Violence District unloaded successfully.")
 end
 _G.Nexara_VD_Cleanup = UnloadScript
 _G.Nexara_VD_Unload = UnloadScript
@@ -29990,8 +30006,8 @@ end
 
 local __VOID_BOOT_DIAGNOSTIC_GUI
 local function __VOID_BOOT_STAGE(stage)
-    local text = "VOID BOOT: " .. tostring(stage)
-    warn("[VOID] " .. text)
+    local text = "Nova BOOT: " .. tostring(stage)
+    warn("[Nova] " .. text)
     pcall(function()
         local parent = (gethui and gethui()) or game:GetService("CoreGui")
         if not parent or not Instance then return end
@@ -30053,7 +30069,7 @@ local function VOID_SafeGetService(name)
         return game:GetService(name)
     end)
     if ok then return service end
-    warn("[VOID] GetService failed for " .. tostring(name) .. ": " .. tostring(service))
+    warn("[Nova] GetService failed for " .. tostring(name) .. ": " .. tostring(service))
     return nil
 end
 
@@ -34186,12 +34202,12 @@ function RunMainScript()
         if oldToggleGui then oldToggleGui:Destroy() end
     end)
     if not bootstrapOk then
-        local message = "VOID bootstrap failed: " .. tostring(bootstrapErr)
+        local message = "Nova bootstrap failed: " .. tostring(bootstrapErr)
         __VOID_BOOT_STAGE("ERROR - " .. message:sub(1, 250))
-        warn("[Zero_HUB] " .. message)
+        warn("[Nova] " .. message)
         pcall(function()
             game:GetService("StarterGui"):SetCore("SendNotification", {
-                Title = "VOID BOOTSTRAP ERROR",
+                Title = "Nova BOOTSTRAP ERROR",
                 Text = message:sub(1, 240),
                 Duration = 10,
             })
@@ -34316,7 +34332,7 @@ function RunMainScript()
             error("Obsidian UI failed to load: " .. tostring(obsidianErr))
         end
         function QolwvD0XnWnzM:Notify(text, duration)
-            pcall(function() ObsidianLibrary:Notify({ Title = "VOID", Description = tostring(text or ""), Time = duration or 3 }) end)
+            pcall(function() ObsidianLibrary:Notify({ Title = "Nova", Description = tostring(text or ""), Time = duration or 3 }) end)
         end
         function QolwvD0XnWnzM:GetCustomIcon() return nil end
         function QolwvD0XnWnzM:MakeDraggable(object, handle)
@@ -34669,7 +34685,7 @@ function RunMainScript()
             BackgroundRefreshDropdown()
             pcall(function()
                 game:GetService("StarterGui"):SetCore("SendNotification", {
-                    Title = "VOID • Background",
+                    Title = "Nova • Background",
                     Text = "อัปเดตรายการไฟล์แล้ว หากไม่มีรูป ให้ตรวจโฟลเดอร์ themes",
                     Duration = 3,
                 })
@@ -34679,7 +34695,7 @@ function RunMainScript()
             if BackgroundLocalPath == "" then
                 pcall(function()
                     game:GetService("StarterGui"):SetCore("SendNotification", {
-                        Title = "VOID • Background",
+                        Title = "Nova • Background",
                         Text = "กรุณาเลือกรูปจากรายการก่อน",
                         Duration = 3,
                     })
@@ -34703,7 +34719,7 @@ function RunMainScript()
                 end
                 pcall(function()
                     game:GetService("StarterGui"):SetCore("SendNotification", {
-                        Title = "VOID • Background",
+                        Title = "Nova • Background",
                         Text = applied and "เปลี่ยนพื้นหลังแล้ว"
                             or "โหลดรูปไม่สำเร็จ ตรวจตำแหน่งไฟล์และ API ของ Delta",
                         Duration = 4,
@@ -34731,7 +34747,7 @@ function RunMainScript()
             if not ok then
                 pcall(function()
                     game:GetService("StarterGui")
-                        :SetCore("SendNotification", { Title = "VOID • Background", Text = "ใช้ลิงก์นี้ไม่ได้", Duration = 3 })
+                        :SetCore("SendNotification", { Title = "Nova • Background", Text = "ใช้ลิงก์นี้ไม่ได้", Duration = 3 })
                 end)
             end
         end)
@@ -34817,7 +34833,7 @@ function RunMainScript()
             if FakeNameValue == "" then
                 pcall(function()
                     game:GetService("StarterGui")
-                        :SetCore("SendNotification", { Title = "VOID • Fake Name", Text = "กรุณาใส่ชื่อก่อน", Duration = 3 })
+                        :SetCore("SendNotification", { Title = "Nova • Fake Name", Text = "กรุณาใส่ชื่อก่อน", Duration = 3 })
                 end)
                 return
             end
@@ -35061,7 +35077,7 @@ function RunMainScript()
         local ZeroInfinity = { Abyss = false, Hidden = false, Myers = false }
         local function ZeroInfNotify(text)
             pcall(function()
-                game:GetService("StarterGui"):SetCore("SendNotification", { Title = "VOID", Text = text, Duration = 3 })
+                game:GetService("StarterGui"):SetCore("SendNotification", { Title = "Nova", Text = text, Duration = 3 })
             end)
         end
         -- 1) Infinite Abyssal Burst (Abyss)
@@ -43361,14 +43377,14 @@ function RunMainScript()
             end,
         })
         HqnzDX1:AddCheckbox("NX_AlwaysFastVault", {
-            ["Text"] = "Always Fast Vault (ข้ามหน้าต่างไวตลอด)",
+            ["Text"] = "Always Fast Vault",
             ["Default"] = _1OUbnbM["NX_AlwaysFastVault"] == true,
             ["Callback"] = function(value)
                 ctx.Combat.SetNXAlwaysFastVault(value)
             end,
         })
         HqnzDX1:AddCheckbox("NX_VaultSpeedEnabled", {
-            ["Text"] = "Vault Speed (เร่งความเร็วข้ามสิ่งกีดขวาง)",
+            ["Text"] = "Vault Speed",
             ["Default"] = _1OUbnbM["NX_VaultSpeedEnabled"] == true,
             ["Callback"] = function(value)
                 ctx.Combat.SetNXVaultSpeedEnabled(value)
@@ -43386,7 +43402,7 @@ function RunMainScript()
             end,
         })
         HqnzDX1:AddCheckbox("NX_Flowstate", {
-            ["Text"] = "Flowstate (ข้ามไวต่อเนื่อง + HUD นับคูลดาวน์)",
+            ["Text"] = "Flowstate",
             ["Default"] = _1OUbnbM["NX_Flowstate"] == true,
             ["Callback"] = function(value)
                 ctx.Combat.SetNXFlowstate(value)
@@ -43434,7 +43450,7 @@ function RunMainScript()
             end,
         })
         -- Nexara Auto Parry controls stay in the existing Parry box; no new tab is created.
-        MU_m1UmlXXDZ.ParryBox = OnOquOxzu["Combat"]:AddLeftGroupbox("ปัดป้องอัตโนมัติ", "shield")
+        MU_m1UmlXXDZ.ParryBox = OnOquOxzu["Main"]:AddRightGroupbox("ปัดป้องอัตโนมัติ", "shield")
         MU_m1UmlXXDZ.ParryBox:AddCheckbox("AutoParry", {
             ["Text"] = "Auto Parry",
             ["Default"] = (_G.Nexara_VD_Config and _G.Nexara_VD_Config.AutoParry_Enabled) == true,
@@ -43473,44 +43489,6 @@ function RunMainScript()
                 if _G.Nexara_VD_SetConfig then _G.Nexara_VD_SetConfig("AutoParry_AntiFake", value == true) end
             end,
         })
-        -- ตัวเลือกพาร์รีที่เหลือจาก Nexara (ตั้งค่าผ่าน Config ตัวเดียวกับที่ backend อ่าน)
-        do
-            local function parryCfg(key, fallback)
-                local c = _G.Nexara_VD_Config
-                if c and c[key] ~= nil then return c[key] end
-                return fallback
-            end
-            local function setParry(key, value)
-                if _G.Nexara_VD_SetConfig then _G.Nexara_VD_SetConfig(key, value) end
-            end
-            local function addParryCheckbox(id, text, key, fallback)
-                MU_m1UmlXXDZ.ParryBox:AddCheckbox(id, {
-                    ["Text"] = text,
-                    ["Default"] = parryCfg(key, fallback) == true,
-                    ["Callback"] = function(value) setParry(key, value == true) end,
-                })
-            end
-            local function addParrySlider(id, text, key, fallback, minV, maxV, rounding)
-                MU_m1UmlXXDZ.ParryBox:AddSlider(id, {
-                    ["Text"] = text,
-                    ["Default"] = tonumber(parryCfg(key, fallback)) or fallback,
-                    ["Min"] = minV,
-                    ["Max"] = maxV,
-                    ["Rounding"] = rounding,
-                    ["Callback"] = function(value) setParry(key, tonumber(value) or fallback) end,
-                })
-            end
-            addParryCheckbox("ParryAutoEquip", "Auto Equip", "AutoParry_AutoEquip", true)
-            addParryCheckbox("ParryPingComp", "Ping Comp", "AutoParry_PingComp", true)
-            addParrySlider("ParryDelay", "Delay", "AutoParry_Delay", 0, 0, 0.5, 2)
-            addParryCheckbox("ParryFacing", "Facing Check", "AutoParry_FacingCheck", true)
-            addParrySlider("ParryMaxAngle", "Max Angle", "AutoParry_MaxAngle", 55, 15, 120, 0)
-            addParryCheckbox("ParryWall", "Wall Check", "AutoParry_WallCheck", true)
-            addParryCheckbox("ParryAntiVault", "Anti Vault", "AutoParry_AntiVault", true)
-            addParryCheckbox("ParryAntiFeint", "Anti Feint", "AutoParry_AntiFeint", true)
-            addParryCheckbox("ParryAntiFrenzy", "Anti Frenzy", "AutoParry_AntiFrenzy", true)
-            addParryCheckbox("ParrySwingTrail", "Swing Trail", "AutoParry_SwingTrail", true)
-        end
         -- Labeled divider: keep a visible section marker even if the library
         -- reorders plain Frames while recalculating the groupbox height.
         do
@@ -44479,9 +44457,9 @@ function RunMainScript()
         MU_m1UmlXXDZ.owXHxWbmZx:AddLabel("เวอร์ชัน : 1.0.0")
         MU_m1UmlXXDZ.owXHxWbmZx:AddLabel("สคริปต์ : NovaHub")
         MU_m1UmlXXDZ.owXHxWbmZx:AddLabel("เกม : Violence District")
-        MU_m1UmlXXDZ.owXHxWbmZx:AddLabel("ยังเป็น เบต้า อยู่นะคับ")
+        MU_m1UmlXXDZ.owXHxWbmZx:AddLabel("ยังเป็นรุ่น เบต้า อยู่นะครับ")
         MU_m1UmlXXDZ.owXHxWbmZx:AddButton("ดิสคอร์ด", function()
-            local Nlx1_bNwMI = "ยังไม่ทำ"
+            local Nlx1_bNwMI = ""
             pcall(function()
                 setclipboard(Nlx1_bNwMI)
             end)
@@ -45035,12 +45013,12 @@ function RunMainScript()
     end)
     if not ok then
         env.__ZERO_HUB_RUNNING = nil
-        local message = "VOID startup failed: " .. tostring(err)
+        local message = "Nova startup failed: " .. tostring(err)
         __VOID_BOOT_STAGE("ERROR - " .. message:sub(1, 250))
-        warn("[Zero_HUB] โหลดไม่สำเร็จ: " .. tostring(err))
+        warn("[Nova] โหลดไม่สำเร็จ: " .. tostring(err))
         pcall(function()
             game:GetService("StarterGui"):SetCore("SendNotification", {
-                Title = "VOID HUB ERROR",
+                Title = "Nova ERROR",
                 Text = message:sub(1, 240),
                 Duration = 10,
             })
