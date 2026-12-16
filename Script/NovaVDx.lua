@@ -36615,6 +36615,17 @@ function RunMainScript()
             ["Damping"] = true,
         }
         local uMvUXlzW = getgenv()["SilentAimSettings"]
+        -- เล็งเงียบ: เป้าหมาย "ฆาตกร" ใช้ระบบของ Nexara (Config.Tof_SilentAim)
+        -- เป้าหมายอื่น (ผู้รอดชีวิต/ซอมบี้) Nexara ไม่รองรับ จึงยังใช้ตัวเดิมด้านล่าง
+        uMvUXlzW["SyncNexara"] = function()
+            local wantNexara = uMvUXlzW["Enabled"] == true and (uMvUXlzW["TargetType"] or "Killer") == "Killer"
+            if _G.Nexara_VD_SetConfig then
+                pcall(_G.Nexara_VD_SetConfig, "Tof_SilentAim", wantNexara)
+            end
+            if _G.Nexara_VD_RefreshNamecall then
+                pcall(_G.Nexara_VD_RefreshNamecall)
+            end
+        end
         local NQW1Z = {
             ["silentAimEnabled"] = false,
             ["silentAimFovVisible"] = false,
@@ -36786,7 +36797,7 @@ function RunMainScript()
                 end)
             end)
             CharacterFunction6("UpdateSilentAimTarget", 0.15, function()
-                NQW1Z["silentAimEnabled"] = uMvUXlzW["Enabled"]
+                NQW1Z["silentAimEnabled"] = uMvUXlzW["Enabled"] == true and (uMvUXlzW["TargetType"] or "Killer") ~= "Killer"
                 NQW1Z["silentAimFovVisible"] = uMvUXlzW["FovVisible"]
                 NQW1Z["laserEspEnabled"] = uMvUXlzW["LaserEsp"]
                 if NQW1Z["FOVCircle"] then
@@ -43551,6 +43562,7 @@ function RunMainScript()
             ["Default"] = uMvUXlzW["Enabled"],
             ["Callback"] = function(IHDMODHxvpM)
                 uMvUXlzW["Enabled"] = IHDMODHxvpM
+                if uMvUXlzW["SyncNexara"] then uMvUXlzW["SyncNexara"]() end
             end,
         })
         vXmuDWUpu:AddDropdown("SilentAimTargetType", {
@@ -43564,6 +43576,7 @@ function RunMainScript()
                     ["ผู้รอดชีวิต"] = "Survivor",
                     ["ซอมบี้"] = "Zombie",
                 })[vu1QOup] or "Killer"
+                if uMvUXlzW["SyncNexara"] then uMvUXlzW["SyncNexara"]() end
             end,
         })
         _W0nln:AddToggle("ShowCustomCursor", {
