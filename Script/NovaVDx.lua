@@ -34590,8 +34590,7 @@ function RunMainScript()
                 ["UISettings"] = window["AddTab"](window, "ตั้งค่า UI", "settings-2"),
             }
             local groups = {
-                SilentAim = tabs["Main"]:AddLeftGroupbox("เล็งเงียบ (ชะตาพลิกผัน)", "crosshair"),
-                AutoAim = tabs["Main"]:AddLeftGroupbox("เล็งอัตโนมัติ", "crosshair"),
+                TwistOfFate = tabs["Main"]:AddLeftGroupbox("เล็งปืน Twist of Fate", "crosshair"),
                 FlashlightLock = tabs["Main"]:AddLeftGroupbox("ล็อกเป้าด้วยไฟฉาย", "bolt"),
                 Crosshair = tabs["Main"]:AddLeftGroupbox("เป้าเล็ง", "crosshair"),
                 Vault = tabs["Combat"]:AddLeftGroupbox("ข้ามสิ่งกีดขวางเร็ว", "bolt"),
@@ -34614,8 +34613,7 @@ function RunMainScript()
             return window, tabs, groups
         end
         local BqN_WWxw0, OnOquOxzu, VOIDGroups = BuildVOIDGUI(ctx)
-        local vXmuDWUpu = VOIDGroups.SilentAim
-        local QnuUXmzQ = VOIDGroups.AutoAim
+        local TofBox = VOIDGroups.TwistOfFate
         local Qo0HDbZmXD_wp = VOIDGroups.FlashlightLock
         local MObUmONzqwx1 = VOIDGroups.Crosshair
         local HqnzDX1 = VOIDGroups.Vault
@@ -35810,18 +35808,6 @@ function RunMainScript()
         end)
         getgenv()["VD"] = getgenv()["VD"]
             or {
-                ["aimbotEnabled"] = false,
-                ["aimbotTargetMode"] = "Killer",
-                ["aimbotPredict"] = true,
-                ["aimbotStrength"] = 1,
-                ["aimbotPredictStrength"] = 0.12,
-                ["aimbotFOV"] = 250,
-                ["aimbotThroughWall"] = false,
-                ["aimbotAimPart"] = "HumanoidRootPart",
-                ["aimbotFovCircle"] = false,
-                ["aimbotLaser"] = true,
-                ["aimbotOffsetX"] = 20,
-                ["aimbotOffsetY"] = 0,
                 ["vaultSpeedEnabled"] = false,
                 ["vaultSpeedValue"] = 1.5,
                 ["speedHackEnabled"] = false,
@@ -36382,7 +36368,7 @@ function RunMainScript()
             "SURV_FakeParry", "RADAR_Enabled", "VIS_ShowHookCounter", "noclipEnabled",
             "godMode", "speedHackEnabled", "invisibleEnabled", "instantHealEnabled",
             "autoFarmEnabled", "autoFarmPumpkins", "autoFarmSmartChase", "autoPalletEnabled",
-            "autoPalletWarp", "autoSkillcheck", "autoSkillcheckTrap", "aimbotEnabled",
+            "autoPalletWarp", "autoSkillcheck", "autoSkillcheckTrap",
             "Tof_Aimbot", "Veil_Aimbot", "spearEnabled", "killerLungeLockEnabled",
             "killerFastVaultEnabled", "butcherHookSilentAim", "riotShieldEnabled"
         }) do
@@ -36605,43 +36591,6 @@ function RunMainScript()
             end
         end)
         end
-        getgenv()["SilentAimSettings"] = {
-            ["Enabled"] = false,
-            ["FovVisible"] = false,
-            ["LaserEsp"] = true,
-            ["TargetType"] = "Killer",
-            ["FovRadius"] = 1000,
-            ["Prediction"] = true,
-            ["Damping"] = true,
-        }
-        local uMvUXlzW = getgenv()["SilentAimSettings"]
-        -- เล็งเงียบ: เป้าหมาย "ฆาตกร" ใช้ระบบของ Nexara (Config.Tof_SilentAim)
-        -- เป้าหมายอื่น (ผู้รอดชีวิต/ซอมบี้) Nexara ไม่รองรับ จึงยังใช้ตัวเดิมด้านล่าง
-        uMvUXlzW["SyncNexara"] = function()
-            local wantNexara = uMvUXlzW["Enabled"] == true and (uMvUXlzW["TargetType"] or "Killer") == "Killer"
-            if _G.Nexara_VD_SetConfig then
-                pcall(_G.Nexara_VD_SetConfig, "Tof_SilentAim", wantNexara)
-            end
-            if _G.Nexara_VD_RefreshNamecall then
-                pcall(_G.Nexara_VD_RefreshNamecall)
-            end
-        end
-        local NQW1Z = {
-            ["silentAimEnabled"] = false,
-            ["silentAimFovVisible"] = false,
-            ["laserEspEnabled"] = false,
-            ["silentAimTarget"] = nil,
-            ["silentAimLookVector"] = nil,
-            ["silentAimPredictedPos"] = nil,
-            ["silentAimTrackChar"] = nil,
-            ["silentAimHistory"] = {},
-            ["silentAimSmoothedVel"] = Vector3["new"](0, 0, 0),
-            ["silentAimTargetVel"] = Vector3["new"](0, 0, 0),
-            ["triggerLaser"] = false,
-            ["currentMuzzlePos"] = nil,
-            ["currentTargetPos"] = nil,
-            ["FOVCircle"] = nil,
-        }
         local qllwDXoxUZ = {}
         local function CharacterFunction6(w0nOMqI, Nq_0Wv, bbX1XvbQQZwx)
             qllwDXoxUZ[#qllwDXoxUZ + 1] = { ["name"] = w0nOMqI, ["interval"] = Nq_0Wv, ["timer"] = 0, ["fn"] = bbX1XvbQQZwx }
@@ -36655,8 +36604,6 @@ function RunMainScript()
             end)
             return (BonDIDxUvb and MnbDx["find"](MnbDx, "killer")) and "killer" or "survivor"
         end
-        local lwHwOlUpQvwI = {}
-        local buInvw = 0
         local function AimbotFunction(WQwlD)
             if type(WQwlD) ~= "string" or WQwlD == "" then
                 return false
@@ -36692,342 +36639,6 @@ function RunMainScript()
                 end
             end
             return MMwWbmo1qznoz
-        end
-        local function AimbotFunction3()
-            local WzMqWulmvD = {}
-            for q_mU_, B1ooqDnUuUDQ in ipairs(WIDWH["GetPlayers"](WIDWH)) do
-                if B1ooqDnUuUDQ["Character"] then
-                    WzMqWulmvD[B1ooqDnUuUDQ["Character"]] = true
-                end
-            end
-            local vnzDDMHWbQ = {}
-            for lOzOou0mmqNm, Q0WMwHxWOq in ipairs(wxl1Uo1UbDnnb["GetDescendants"](wxl1Uo1UbDnnb)) do
-                if Q0WMwHxWOq["IsA"](Q0WMwHxWOq, "Model") and not WzMqWulmvD[Q0WMwHxWOq] and AimbotFunction(Q0WMwHxWOq["Name"]) then
-                    vnzDDMHWbQ[#vnzDDMHWbQ + 1] = Q0WMwHxWOq
-                end
-            end
-            lwHwOlUpQvwI = vnzDDMHWbQ
-            buInvw = tick()
-        end
-        do
-            local function AimbotFunction4()
-                local q0DpxvXvN_ = Instance["new"]("ScreenGui")
-                q0DpxvXvN_["Name"] = "SilentAimFOV"
-                q0DpxvXvN_["ResetOnSpawn"] = false
-                q0DpxvXvN_["DisplayOrder"] = 999999
-                pcall(function()
-                    q0DpxvXvN_["Parent"] = CharacterFunction4()
-                end)
-                NQW1Z["FOVCircle"] = Instance["new"]("Frame")
-                NQW1Z["FOVCircle"]["Size"] = UDim2["new"](0, uMvUXlzW["FovRadius"] * 2, 0, uMvUXlzW["FovRadius"] * 2)
-                NQW1Z["FOVCircle"]["Position"] = UDim2["new"](0.5, 0, 0.5, 0)
-                NQW1Z["FOVCircle"]["AnchorPoint"] = Vector2["new"](0.5, 0.5)
-                NQW1Z["FOVCircle"]["BackgroundColor3"] = Color3["fromRGB"](255, 255, 255)
-                NQW1Z["FOVCircle"]["BackgroundTransparency"] = 1
-                NQW1Z["FOVCircle"]["Visible"] = false
-                NQW1Z["FOVCircle"]["Parent"] = q0DpxvXvN_
-                local lOvQxlHoNz_b = Instance["new"]("UICorner")
-                lOvQxlHoNz_b["CornerRadius"] = UDim["new"](1, 0)
-                lOvQxlHoNz_b["Parent"] = NQW1Z["FOVCircle"]
-                local luv11DxOOM1U = Instance["new"]("UIStroke")
-                luv11DxOOM1U["Color"] = Color3["fromRGB"](255, 255, 255)
-                luv11DxOOM1U["Thickness"] = 2
-                luv11DxOOM1U["Transparency"] = 0.2
-                luv11DxOOM1U["Parent"] = NQW1Z["FOVCircle"]
-            end
-            AimbotFunction4()
-            local function CharacterFunction8(qxnOD_Nu1)
-                if not qxnOD_Nu1 then
-                    return nil
-                end
-                local ovIXpZN = qxnOD_Nu1["FindFirstChild"](qxnOD_Nu1, "UpperTorso")
-                if ovIXpZN and ovIXpZN["IsA"](ovIXpZN, "BasePart") then
-                    return ovIXpZN["Position"]
-                end
-                local _oNxwXuovQQp = qxnOD_Nu1["FindFirstChild"](qxnOD_Nu1, "Torso")
-                if _oNxwXuovQQp and _oNxwXuovQQp["IsA"](_oNxwXuovQQp, "BasePart") then
-                    return _oNxwXuovQQp["Position"]
-                end
-                local N0plQm = qxnOD_Nu1["FindFirstChild"](qxnOD_Nu1, "HumanoidRootPart")
-                if N0plQm then
-                    return N0plQm["Position"]
-                end
-                return nil
-            end
-            local function CharacterFunction9()
-                local Ow1Qo_ = Q_qlzpNO1["Character"]
-                if not Ow1Qo_ then
-                    return nil
-                end
-                local oMNoIvzMnI, wzxzwvNNlWoN = pcall(function()
-                    return Ow1Qo_["FindFirstChild"](Ow1Qo_, "Twist of Fate"):FindFirstChild("Right Arm"):FindFirstChild("gun"):FindFirstChild("gun")
-                end)
-                if oMNoIvzMnI and wzxzwvNNlWoN and wzxzwvNNlWoN["IsA"](wzxzwvNNlWoN, "BasePart") then
-                    return wzxzwvNNlWoN["Position"]
-                end
-                local vMopW_WZ = Ow1Qo_["FindFirstChild"](Ow1Qo_, "Right Arm") or Ow1Qo_["FindFirstChild"](Ow1Qo_, "RightHand")
-                if vMopW_WZ then
-                    return vMopW_WZ["Position"]
-                end
-                return nil
-            end
-            local MzHNb1 = oZzw1oZIXX_["WaitForChild"](oZzw1oZIXX_, "Remotes"):WaitForChild("Items"):WaitForChild("Twist of Fate"):WaitForChild("Fire")
-            local oHUQowvl_X
-            pcall(function()
-                oHUQowvl_X = hookmetamethod(game, "__namecall", function(HWUoNDv, ...)
-                    local DwzloW0z = getnamecallmethod()
-                    if DwzloW0z == "FireServer" and rawequal(HWUoNDv, MzHNb1) then
-                        local WpQWWM1QbnzHD1 = table["pack"](...)
-                        if NQW1Z["silentAimEnabled"] and typeof(NQW1Z["silentAimLookVector"]) == "Vector3" then
-                            if WpQWWM1QbnzHD1["n"] >= 3 and typeof(WpQWWM1QbnzHD1[3]) == "Vector3" then
-                                WpQWWM1QbnzHD1[3] = NQW1Z["silentAimLookVector"]
-                                if NQW1Z["laserEspEnabled"] then
-                                    NQW1Z["triggerLaser"] = true
-                                end
-                            elseif WpQWWM1QbnzHD1["n"] >= 2 and typeof(WpQWWM1QbnzHD1[2]) == "Vector3" then
-                                WpQWWM1QbnzHD1[2] = NQW1Z["silentAimLookVector"]
-                                if NQW1Z["laserEspEnabled"] then
-                                    NQW1Z["triggerLaser"] = true
-                                end
-                            end
-                        end
-                        return oHUQowvl_X(HWUoNDv, table.unpack(WpQWWM1QbnzHD1, 1, WpQWWM1QbnzHD1["n"]))
-                    end
-                    return oHUQowvl_X(HWUoNDv, ...)
-                end)
-            end)
-            CharacterFunction6("UpdateSilentAimTarget", 0.15, function()
-                NQW1Z["silentAimEnabled"] = uMvUXlzW["Enabled"] == true and (uMvUXlzW["TargetType"] or "Killer") ~= "Killer"
-                NQW1Z["silentAimFovVisible"] = uMvUXlzW["FovVisible"]
-                NQW1Z["laserEspEnabled"] = uMvUXlzW["LaserEsp"]
-                if NQW1Z["FOVCircle"] then
-                    NQW1Z["FOVCircle"]["Visible"] = NQW1Z["silentAimFovVisible"]
-                    local DwH1bbDxIOIX_0 = uMvUXlzW["FovRadius"] * 2
-                    if NQW1Z["FOVCircle"]["Size"]["X"]["Offset"] ~= DwH1bbDxIOIX_0 then
-                        NQW1Z["FOVCircle"]["Size"] = UDim2["new"](0, DwH1bbDxIOIX_0, 0, DwH1bbDxIOIX_0)
-                    end
-                end
-                if not NQW1Z["silentAimEnabled"] then
-                    NQW1Z["silentAimTarget"] = nil
-                    NQW1Z["silentAimLookVector"] = nil
-                    NQW1Z["silentAimPredictedPos"] = nil
-                    NQW1Z["silentAimTrackChar"] = nil
-                    NQW1Z["silentAimHistory"] = {}
-                    return
-                end
-                local lMxb0lmX = Q_qlzpNO1["Character"]
-                if not lMxb0lmX then
-                    return
-                end
-                local WpoDlZ_lH_WbWH = lMxb0lmX["FindFirstChild"](lMxb0lmX, "HumanoidRootPart")
-                if not WpoDlZ_lH_WbWH then
-                    return
-                end
-                if not oZubzuHwUUDMv then
-                    return
-                end
-                local bouO0Xqxz0bIv = nil
-                local O1pbObDIDNw = math["huge"]
-                local pXnUZzIOxXmlwl = nil
-                local bbln0DvNwWnxX = uMvUXlzW["TargetType"] or "Killer"
-                if bbln0DvNwWnxX == "Zombie" then
-                    if tick() - buInvw > 2.0 then
-                        AimbotFunction3()
-                    end
-                    for vmWUbOvvvlQ = 1, #lwHwOlUpQvwI do
-                        local lOoWDvbxIMn_z = lwHwOlUpQvwI[vmWUbOvvvlQ]
-                        if lOoWDvbxIMn_z and lOoWDvbxIMn_z["Parent"] then
-                            local wnNDn = AimbotFunction2(lOoWDvbxIMn_z)
-                            if wnNDn then
-                                local WDOluZ1HuIbn = wnNDn["Position"]
-                                local Bu1noZQonx = (WDOluZ1HuIbn - WpoDlZ_lH_WbWH["Position"])["Magnitude"]
-                                if Bu1noZQonx < O1pbObDIDNw then
-                                    O1pbObDIDNw = Bu1noZQonx
-                                    bouO0Xqxz0bIv = WDOluZ1HuIbn
-                                    pXnUZzIOxXmlwl = lOoWDvbxIMn_z
-                                end
-                            end
-                        end
-                    end
-                else
-                    for BNnZWOH_ZqNnMp, qlUWQlzlZ in ipairs(WIDWH["GetPlayers"](WIDWH)) do
-                        if qlUWQlzlZ ~= Q_qlzpNO1 then
-                            if bbln0DvNwWnxX == "Killer" and CharacterFunction7(qlUWQlzlZ) ~= "killer" then
-                                continue
-                            end
-                            if bbln0DvNwWnxX == "Survivor" and CharacterFunction7(qlUWQlzlZ) ~= "survivor" then
-                                continue
-                            end
-                            local _wpZN1 = qlUWQlzlZ["Character"]
-                            if _wpZN1 then
-                                local IHWWI = _wpZN1["FindFirstChildOfClass"](_wpZN1, "Humanoid")
-                                local Q1nluoH = CharacterFunction8(_wpZN1)
-                                if IHWWI and IHWWI["Health"] > 0 and typeof(Q1nluoH) == "Vector3" then
-                                    local b_UqwUnOHHO1Q = (Q1nluoH - WpoDlZ_lH_WbWH["Position"])["Magnitude"]
-                                    if b_UqwUnOHHO1Q < O1pbObDIDNw then
-                                        O1pbObDIDNw = b_UqwUnOHHO1Q
-                                        bouO0Xqxz0bIv = Q1nluoH
-                                        pXnUZzIOxXmlwl = _wpZN1
-                                    end
-                                end
-                            end
-                        end
-                    end
-                end
-                local ONwvqIwupX = tick()
-                local BvZlDuOINxZm = NQW1Z["silentAimSmoothedVel"]
-                if typeof(BvZlDuOINxZm) ~= "Vector3" then
-                    BvZlDuOINxZm = Vector3["new"](0, 0, 0)
-                end
-                if typeof(bouO0Xqxz0bIv) == "Vector3" then
-                    if NQW1Z["silentAimTrackChar"] ~= pXnUZzIOxXmlwl then
-                        NQW1Z["silentAimTrackChar"] = pXnUZzIOxXmlwl
-                        NQW1Z["silentAimHistory"] = {}
-                        BvZlDuOINxZm = Vector3["new"](0, 0, 0)
-                    end
-                    local DoQqxMqUD = NQW1Z["silentAimHistory"]
-                    table.insert(DoQqxMqUD, { ["pos"] = bouO0Xqxz0bIv, ["t"] = ONwvqIwupX })
-                    while #DoQqxMqUD > 1 and DoQqxMqUD[1]["t"] < ONwvqIwupX - 0.4 do
-                        table.remove(DoQqxMqUD, 1)
-                    end
-                    if #DoQqxMqUD >= 2 then
-                        local Dmn1HI = DoQqxMqUD[#DoQqxMqUD - 1]
-                        local _nWxXQQ1Nou = DoQqxMqUD[#DoQqxMqUD]
-                        local MZWDqDv = _nWxXQQ1Nou["t"] - Dmn1HI["t"]
-                        if MZWDqDv > 0.001 then
-                            local BmHvzq = (_nWxXQQ1Nou["pos"] - Dmn1HI["pos"]) / MZWDqDv
-                            local wvoHnpWoZO = Vector3["new"](BmHvzq["X"], 0, BmHvzq["Z"])
-                            local luNOobnnlzX = pXnUZzIOxXmlwl and pXnUZzIOxXmlwl["FindFirstChild"](pXnUZzIOxXmlwl, "HumanoidRootPart")
-                            if luNOobnnlzX and luNOobnnlzX["IsA"](luNOobnnlzX, "BasePart") then
-                                local llOHuWDnWQ, uUwZ_xp_0Q = pcall(function()
-                                    return luNOobnnlzX["AssemblyLinearVelocity"]
-                                end)
-                                if llOHuWDnWQ and typeof(uUwZ_xp_0Q) == "Vector3" then
-                                    local qXqDo1WqbO = Vector3["new"](uUwZ_xp_0Q["X"], 0, uUwZ_xp_0Q["Z"])
-                                    if qXqDo1WqbO["Magnitude"] > 0.5 and qXqDo1WqbO["Magnitude"] < 100 then
-                                        wvoHnpWoZO = wvoHnpWoZO["Lerp"](wvoHnpWoZO, qXqDo1WqbO, 0.5)
-                                    end
-                                end
-                            end
-                            if wvoHnpWoZO["Magnitude"] > 65 then
-                                wvoHnpWoZO = wvoHnpWoZO["Unit"] * 65
-                            end
-                            if uMvUXlzW["Damping"] and BvZlDuOINxZm["Magnitude"] > 2 and wvoHnpWoZO["Magnitude"] > 2 then
-                                if BvZlDuOINxZm["Dot"](BvZlDuOINxZm, wvoHnpWoZO) / (BvZlDuOINxZm["Magnitude"] * wvoHnpWoZO["Magnitude"]) < 0 then
-                                    wvoHnpWoZO = wvoHnpWoZO * 0.7
-                                end
-                            end
-                            BvZlDuOINxZm = BvZlDuOINxZm["Lerp"](BvZlDuOINxZm, wvoHnpWoZO, 0.45)
-                        end
-                    end
-                    local u1vDONboQX = Vector3["new"](BvZlDuOINxZm["X"], 0, BvZlDuOINxZm["Z"])
-                    if u1vDONboQX["Magnitude"] > 65 then
-                        u1vDONboQX = u1vDONboQX["Unit"] * 65
-                    end
-                    BvZlDuOINxZm = u1vDONboQX
-                else
-                    NQW1Z["silentAimTrackChar"] = nil
-                    NQW1Z["silentAimHistory"] = {}
-                    BvZlDuOINxZm = Vector3["new"](0, 0, 0)
-                end
-                NQW1Z["silentAimTargetVel"] = BvZlDuOINxZm
-                NQW1Z["silentAimSmoothedVel"] = BvZlDuOINxZm
-                if typeof(bouO0Xqxz0bIv) == "Vector3" then
-                    local wnvbWH = bouO0Xqxz0bIv
-                    if typeof(wnvbWH) == "Vector3" then
-                        local lUun1_Dx = true
-                        local Hwl_Hm, N_NlN00Ip = oZubzuHwUUDMv["WorldToViewportPoint"](oZubzuHwUUDMv, wnvbWH)
-                        if N_NlN00Ip then
-                            local MHUWzq0pUqQ = Vector2["new"](oZubzuHwUUDMv["ViewportSize"]["X"] / 2, oZubzuHwUUDMv["ViewportSize"]["Y"] / 2)
-                            local bXXpODXmvHQz = (Vector2["new"](Hwl_Hm["X"], Hwl_Hm["Y"]) - MHUWzq0pUqQ)["Magnitude"]
-                            if bXXpODXmvHQz > uMvUXlzW["FovRadius"] then
-                                lUun1_Dx = false
-                            end
-                        else
-                            lUun1_Dx = false
-                        end
-                        if lUun1_Dx then
-                            local wUDDuDxD0nW = CharacterFunction9()
-                            if typeof(wUDDuDxD0nW) ~= "Vector3" then
-                                wUDDuDxD0nW = oZubzuHwUUDMv["CFrame"]["Position"]
-                            end
-                            local uuuwIXU = wnvbWH - Vector3["new"](0, 1.2, 0)
-                            local Wqbnz = uuuwIXU - wUDDuDxD0nW
-                            local HM_oDxzuDQD = Wqbnz["Magnitude"]
-                            if HM_oDxzuDQD > 0.1 then
-                                local N0NIuWwH_wNxoM = uuuwIXU
-                                if uMvUXlzW["Prediction"] then
-                                    local BHpoNI = NQW1Z["silentAimSmoothedVel"]
-                                    local vq0m0XHpQwO = 0.1
-                                    local qQ1qzXuWmH = HM_oDxzuDQD / 200 + vq0m0XHpQwO
-                                    N0NIuWwH_wNxoM = uuuwIXU + BHpoNI * qQ1qzXuWmH
-                                    local Ion_xqbOQp = N0NIuWwH_wNxoM - wUDDuDxD0nW
-                                    if Ion_xqbOQp["Magnitude"] > 0.1 then
-                                        qQ1qzXuWmH = Ion_xqbOQp["Magnitude"] / 200 + vq0m0XHpQwO
-                                        N0NIuWwH_wNxoM = uuuwIXU + BHpoNI * qQ1qzXuWmH
-                                    end
-                                    NQW1Z["silentAimPredictedPos"] = N0NIuWwH_wNxoM
-                                else
-                                    NQW1Z["silentAimPredictedPos"] = nil
-                                end
-                                local wv1qz0UObXOvX = N0NIuWwH_wNxoM - wUDDuDxD0nW
-                                local _MZu_MDMn = wv1qz0UObXOvX["Magnitude"]
-                                if _MZu_MDMn > 0.1 then
-                                    NQW1Z["silentAimTarget"] = wnvbWH
-                                    NQW1Z["silentAimLookVector"] = Vector3["new"](wv1qz0UObXOvX["X"] / _MZu_MDMn, wv1qz0UObXOvX["Y"] / _MZu_MDMn, wv1qz0UObXOvX["Z"] / _MZu_MDMn)
-                                    NQW1Z["currentMuzzlePos"] = wUDDuDxD0nW
-                                    NQW1Z["currentTargetPos"] = N0NIuWwH_wNxoM
-                                else
-                                    NQW1Z["silentAimTarget"] = nil
-                                    NQW1Z["silentAimLookVector"] = nil
-                                end
-                            else
-                                NQW1Z["silentAimTarget"] = nil
-                                NQW1Z["silentAimLookVector"] = nil
-                            end
-                        else
-                            NQW1Z["silentAimTarget"] = nil
-                            NQW1Z["silentAimLookVector"] = nil
-                        end
-                    else
-                        NQW1Z["silentAimTarget"] = nil
-                        NQW1Z["silentAimLookVector"] = nil
-                    end
-                else
-                    NQW1Z["silentAimTarget"] = nil
-                    NQW1Z["silentAimLookVector"] = nil
-                end
-            end)
-            CharacterFunction6("DrawLaserESP", 0, function()
-                if not NQW1Z["triggerLaser"] then
-                    return
-                end
-                NQW1Z["triggerLaser"] = false
-                local lQWqWxpwDbpUmq = NQW1Z["currentMuzzlePos"]
-                local O_pXqlOIzMm = NQW1Z["currentTargetPos"]
-                if typeof(lQWqWxpwDbpUmq) ~= "Vector3" or typeof(O_pXqlOIzMm) ~= "Vector3" then
-                    return
-                end
-                local OQlMXzN1H = (lQWqWxpwDbpUmq - O_pXqlOIzMm)["Magnitude"]
-                if OQlMXzN1H < 0.1 then
-                    return
-                end
-                local wnwpDz_QQ = Instance["new"]("Part")
-                wnwpDz_QQ["Name"] = "SilentLaser"
-                wnwpDz_QQ["Anchored"] = true
-                wnwpDz_QQ["CanCollide"] = false
-                wnwpDz_QQ["Material"] = Enum["Material"]["Neon"]
-                wnwpDz_QQ["Color"] = Color3["fromRGB"](255, 0, 0)
-                wnwpDz_QQ["Transparency"] = 0.3
-                wnwpDz_QQ["Size"] = Vector3["new"](0.15, 0.15, OQlMXzN1H)
-                wnwpDz_QQ["CFrame"] = CFrame["new"](lQWqWxpwDbpUmq, O_pXqlOIzMm) * CFrame["new"](0, 0, -OQlMXzN1H / 2)
-                wnwpDz_QQ["Parent"] = wxl1Uo1UbDnnb
-                task["delay"](0.4, function()
-                    if wnwpDz_QQ then
-                        wnwpDz_QQ["Destroy"](wnwpDz_QQ)
-                    end
-                end)
-            end)
         end
         WwNbnqHIQwppl["Heartbeat"]:Connect(function(W_llDxU)
             for lowowIIUOq = 1, #qllwDXoxUZ do
@@ -38093,8 +37704,6 @@ function RunMainScript()
                         if wMIzpxb1wZOzm["Adornee"] ~= wZIb1lHwI then
                             wMIzpxb1wZOzm["Adornee"] = wZIb1lHwI
                         end
-                        local HXOpl1_x = (wZIb1lHwI["Size"]["Y"] / 2 + 2.5)
-                        wMIzpxb1wZOzm["StudsOffset"] = Vector3["new"](0, HXOpl1_x, 0)
                         local BwHlO_n = wMIzpxb1wZOzm["FindFirstChild"](wMIzpxb1wZOzm, "BgFrame")
                         if BwHlO_n then
                             local OpbqmHQ0_0U = BwHlO_n["FindFirstChild"](BwHlO_n, "FillFrame")
@@ -38564,6 +38173,62 @@ function RunMainScript()
                     end
                 end)
             end
+            -- ป้ายเปอร์เซ็นต์เครื่องปั่นไฟ: ถ้าสองป้ายทับกันบนหน้าจอ ให้ซ้อนขึ้นเป็นชั้นๆ
+            -- วัดจากตำแหน่งบนจอจริง (พิกเซล) แล้วแปลงเป็นระยะ studs ตามความลึก จึงเว้นห่างเท่ากันทั้งใกล้และไกล
+            CharacterFunction6("GenLabelSpread", 0.1, function()
+                if not _1OUbnbM["espGeneratorProgressGen"] then
+                    return
+                end
+                local camera = workspace.CurrentCamera
+                if not camera then
+                    return
+                end
+                local LABEL_W, LABEL_H = 74, 15   -- ป้ายกว้าง 70 สูง 12 px + ช่องไฟ
+                local viewportY = math.max(camera.ViewportSize.Y, 1)
+                local tanHalfFov = math.tan(math.rad(camera.FieldOfView) / 2)
+                local upVector = camera.CFrame.UpVector
+                local entries = {}
+                for _, gen in ipairs(lopX_WWOqz["cachedMapObjects"]["Generators"]) do
+                    if gen and gen.Parent and not lopX_WWOqz["completedGenerators"][gen] then
+                        local gui = gen:FindFirstChild("__BolongGenProgress__")
+                        local adornee = gui and gui.Adornee
+                        if gui and adornee then
+                            local base = adornee.Size.Y / 2 + 2.5
+                            local screen, onScreen = camera:WorldToViewportPoint(adornee.Position + upVector * base)
+                            if onScreen and screen.Z > 0 then
+                                entries[#entries + 1] = { gui = gui, base = base, x = screen.X, y = screen.Y, depth = screen.Z, lane = 0 }
+                            elseif math.abs(gui.StudsOffset.Y - base) > 0.02 then
+                                gui.StudsOffset = Vector3.new(0, base, 0)
+                            end
+                        end
+                    end
+                end
+                table.sort(entries, function(a, b) return a.depth < b.depth end)   -- ตัวที่ใกล้กว่าได้ตำแหน่งเดิมก่อน
+                for i, entry in ipairs(entries) do
+                    local lane = 0
+                    while lane < 8 do
+                        local shiftedY = entry.y - lane * LABEL_H
+                        local clash = false
+                        for j = 1, i - 1 do
+                            local other = entries[j]
+                            if math.abs(other.x - entry.x) < LABEL_W and math.abs((other.y - other.lane * LABEL_H) - shiftedY) < LABEL_H then
+                                clash = true
+                                break
+                            end
+                        end
+                        if not clash then break end
+                        lane = lane + 1
+                    end
+                    entry.lane = lane
+                end
+                for _, entry in ipairs(entries) do
+                    local studsPerPixel = 2 * entry.depth * tanHalfFov / viewportY
+                    local target = entry.base + entry.lane * LABEL_H * studsPerPixel
+                    if math.abs(entry.gui.StudsOffset.Y - target) > 0.02 then
+                        entry.gui.StudsOffset = Vector3.new(0, target, 0)
+                    end
+                end
+            end)
             CharacterFunction6("GenESPUpdater", 0.8, function()
                 if not _1OUbnbM["espGeneratorEnabled"] and not _1OUbnbM["espGeneratorProgressGen"] then
                     return
@@ -41828,12 +41493,23 @@ function RunMainScript()
                 if _1OUbnbM["noclipEnabled"] then
                     local lOzqIN = Q_qlzpNO1["Character"]
                     if lOzqIN then
-                        for DbIDZp, qubwOwlmQQuMmQ in ipairs(lOzqIN["GetDescendants"](lOzqIN)) do
-                            if qubwOwlmQQuMmQ["IsA"](qubwOwlmQQuMmQ, "BasePart") then
-                                if MU_m1UmlXXDZ.QqvvWpmzQpMDX[qubwOwlmQQuMmQ] == nil then
-                                    MU_m1UmlXXDZ.QqvvWpmzQpMDX[qubwOwlmQQuMmQ] = qubwOwlmQQuMmQ["CanCollide"]
+                        -- รายการชิ้นส่วนจำไว้ แล้วสร้างใหม่เมื่อเปลี่ยนตัวละครหรือทุก 1 วินาที (เผื่อมีของใหม่)
+                        local cache = MU_m1UmlXXDZ._noclipList
+                        local now = os.clock()
+                        if not cache or cache.char ~= lOzqIN or now - cache.t > 1 then
+                            local list = {}
+                            for _, part in ipairs(lOzqIN:GetDescendants()) do
+                                if part:IsA("BasePart") then list[#list + 1] = part end
+                            end
+                            cache = { char = lOzqIN, t = now, list = list }
+                            MU_m1UmlXXDZ._noclipList = cache
+                        end
+                        for _, part in ipairs(cache.list) do
+                            if part.Parent then
+                                if MU_m1UmlXXDZ.QqvvWpmzQpMDX[part] == nil then
+                                    MU_m1UmlXXDZ.QqvvWpmzQpMDX[part] = part.CanCollide
                                 end
-                                qubwOwlmQQuMmQ["CanCollide"] = false
+                                if part.CanCollide then part.CanCollide = false end
                             end
                         end
                     end
@@ -42020,233 +41696,6 @@ function RunMainScript()
                         end
                     end
                     task["wait"](0.5)
-                end
-            end)
-            MU_m1UmlXXDZ.ulInpml_vDvp = { ["LaserBeam"] = nil }
-            function MU_m1UmlXXDZ.CreateAimLaser(QzMMol1U, QZzqlvzODxw)
-                if not MU_m1UmlXXDZ.ulInpml_vDvp["LaserBeam"] then
-                    local buDuWlqvW01ubv = Instance["new"]("Part")
-                    buDuWlqvW01ubv["Name"] = "AimbotLaserBeam"
-                    buDuWlqvW01ubv["Anchored"] = true
-                    buDuWlqvW01ubv["CanCollide"] = false
-                    buDuWlqvW01ubv["CastShadow"] = false
-                    buDuWlqvW01ubv["Material"] = Enum["Material"]["Neon"]
-                    buDuWlqvW01ubv["Color"] = Color3["fromRGB"](255, 50, 50)
-                    buDuWlqvW01ubv["Parent"] = workspace
-                    MU_m1UmlXXDZ.ulInpml_vDvp["LaserBeam"] = buDuWlqvW01ubv
-                end
-                local vWlN1p0Z = MU_m1UmlXXDZ.ulInpml_vDvp["LaserBeam"]
-                if vWlN1p0Z and QzMMol1U and QZzqlvzODxw then
-                    local quOpOvOU_wDQMO = (QzMMol1U - QZzqlvzODxw)["Magnitude"]
-                    vWlN1p0Z["Size"] = Vector3["new"](0.05, 0.05, quOpOvOU_wDQMO)
-                    vWlN1p0Z["CFrame"] = CFrame["new"](QzMMol1U, QZzqlvzODxw) * CFrame["new"](0, 0, -quOpOvOU_wDQMO / 2)
-                    vWlN1p0Z["Transparency"] = 0.3
-                end
-            end
-            function MU_m1UmlXXDZ.RemoveAimLaser()
-                if MU_m1UmlXXDZ.ulInpml_vDvp["LaserBeam"] then
-                    MU_m1UmlXXDZ.ulInpml_vDvp["LaserBeam"]:Destroy()
-                    MU_m1UmlXXDZ.ulInpml_vDvp["LaserBeam"] = nil
-                end
-            end
-            function MU_m1UmlXXDZ.GetAimOrigin()
-                local pxlpUq0_NpoWNo = Q_qlzpNO1["Character"]
-                if not pxlpUq0_NpoWNo then
-                    return nil
-                end
-                local uvlHo, p_v0O0HqzM = pcall(function()
-                    return pxlpUq0_NpoWNo["FindFirstChildOfClass"](pxlpUq0_NpoWNo, "Tool"):FindFirstChild("Handle")
-                end)
-                if uvlHo and p_v0O0HqzM and p_v0O0HqzM["IsA"](p_v0O0HqzM, "BasePart") then
-                    return p_v0O0HqzM["Position"]
-                end
-                local luXuUunqNwQOzD = pxlpUq0_NpoWNo["FindFirstChild"](pxlpUq0_NpoWNo, "HumanoidRootPart")
-                if luXuUunqNwQOzD then
-                    return luXuUunqNwQOzD["Position"] + Vector3["new"](0, 1, 0)
-                end
-                return oZubzuHwUUDMv["CFrame"]["Position"]
-            end
-            MU_m1UmlXXDZ.Q0bplOXNXNWHv = {}
-            for OwnpI, BxzDW1_X in ipairs(wxl1Uo1UbDnnb["GetDescendants"](wxl1Uo1UbDnnb)) do
-                MU_m1UmlXXDZ.BH1nHIZzQzpwoQ = string["lower"](BxzDW1_X["Name"])
-                if string.find(MU_m1UmlXXDZ.BH1nHIZzQzpwoQ, "scp") then
-                    MU_m1UmlXXDZ.Q0bplOXNXNWHv[BxzDW1_X] = true
-                end
-            end
-            wxl1Uo1UbDnnb["DescendantAdded"]:Connect(function(lZq_NNw_)
-                local vqmWlWNb1 = string["lower"](lZq_NNw_["Name"])
-                if string.find(vqmWlWNb1, "scp") then
-                    MU_m1UmlXXDZ.Q0bplOXNXNWHv[lZq_NNw_] = true
-                end
-            end)
-            wxl1Uo1UbDnnb["DescendantRemoving"]:Connect(function(O1IvxWIWlN)
-                MU_m1UmlXXDZ.Q0bplOXNXNWHv[O1IvxWIWlN] = nil
-            end)
-            MU_m1UmlXXDZ._MxozpXMIWOWIX = Drawing["new"]("Circle")
-            MU_m1UmlXXDZ._MxozpXMIWOWIX["Visible"] = false
-            MU_m1UmlXXDZ._MxozpXMIWOWIX["ZIndex"] = 999
-            MU_m1UmlXXDZ.vxxowvoQllo = RaycastParams["new"]()
-            MU_m1UmlXXDZ.vxxowvoQllo["FilterType"] = Enum["RaycastFilterType"]["Blacklist"]
-            function MU_m1UmlXXDZ.CastAimRay(QbZX_1pUmnXZl)
-                local BOInxlWb = wxl1Uo1UbDnnb["CurrentCamera"]
-                MU_m1UmlXXDZ.vxxowvoQllo["FilterDescendantsInstances"] = { Q_qlzpNO1["Character"] }
-                local opUxXzpZxW = BOInxlWb["CFrame"]["Position"]
-                local WQmUXvqqOX = (QbZX_1pUmnXZl["Position"] - opUxXzpZxW)
-                local wbQ_ZmHuImuH = wxl1Uo1UbDnnb["Raycast"](wxl1Uo1UbDnnb, opUxXzpZxW, WQmUXvqqOX, MU_m1UmlXXDZ.vxxowvoQllo)
-                if not wbQ_ZmHuImuH then
-                    return true
-                end
-                return wbQ_ZmHuImuH["Instance"]:IsDescendantOf(QbZX_1pUmnXZl["Parent"])
-            end
-            function MU_m1UmlXXDZ.FindAimTarget()
-                local _o_Nz = wxl1Uo1UbDnnb["CurrentCamera"]
-                local QHnpZu = Vector2["new"](_o_Nz["ViewportSize"]["X"] / 2, _o_Nz["ViewportSize"]["Y"] / 2)
-                local uUovuvN0b = nil
-                local NvQNZqmXMNq = _1OUbnbM["aimbotFOV"]
-                for D0mHwo, QWNMow in pairs(WIDWH["GetPlayers"](WIDWH)) do
-                    if QWNMow ~= Q_qlzpNO1 and QWNMow["Character"] and QWNMow["Team"] then
-                        local Q0vbN = false
-                        if _1OUbnbM["aimbotTargetMode"] == "Killer" and QWNMow["Team"]["Name"] == "Killer" then
-                            Q0vbN = true
-                        elseif _1OUbnbM["aimbotTargetMode"] == "Survivor" and QWNMow["Team"]["Name"] == "Survivors" then
-                            Q0vbN = true
-                        end
-                        if Q0vbN then
-                            local HOoxOp = QWNMow["Character"]:FindFirstChild(_1OUbnbM["aimbotAimPart"])
-                            local w0xoH0uqHIm_M1 = QWNMow["Character"]:FindFirstChildOfClass("Humanoid")
-                            if HOoxOp and w0xoH0uqHIm_M1 and w0xoH0uqHIm_M1["Health"] > 0 then
-                                local QoIWo, _xzQblmxDQ10wQ = _o_Nz["WorldToViewportPoint"](_o_Nz, HOoxOp["Position"])
-                                if _xzQblmxDQ10wQ then
-                                    local llpONIWml1lM = (Vector2["new"](QoIWo["X"], QoIWo["Y"]) - QHnpZu)["Magnitude"]
-                                    if llpONIWml1lM < NvQNZqmXMNq then
-                                        if not _1OUbnbM["aimbotThroughWall"] then
-                                            if not MU_m1UmlXXDZ.CastAimRay(HOoxOp) then
-                                                continue
-                                            end
-                                        end
-                                        NvQNZqmXMNq = llpONIWml1lM
-                                        uUovuvN0b = HOoxOp
-                                    end
-                                end
-                            end
-                        end
-                    end
-                end
-                if _1OUbnbM["aimbotTargetMode"] == "SCP" then
-                    for pbUl_pH_QoD in pairs(MU_m1UmlXXDZ.Q0bplOXNXNWHv) do
-                        if pbUl_pH_QoD and pbUl_pH_QoD["Parent"] then
-                            local INI0HMZub1w
-                            if pbUl_pH_QoD["IsA"](pbUl_pH_QoD, "Model") then
-                                INI0HMZub1w = pbUl_pH_QoD["PrimaryPart"] or pbUl_pH_QoD["FindFirstChildWhichIsA"](pbUl_pH_QoD, "BasePart")
-                            elseif pbUl_pH_QoD["IsA"](pbUl_pH_QoD, "BasePart") then
-                                INI0HMZub1w = pbUl_pH_QoD
-                            end
-                            if INI0HMZub1w then
-                                local qmWZWQW10b, IoXDDxquObo = _o_Nz["WorldToViewportPoint"](_o_Nz, INI0HMZub1w["Position"])
-                                if IoXDDxquObo then
-                                    local wM_uz1HIv = (Vector2["new"](qmWZWQW10b["X"], qmWZWQW10b["Y"]) - QHnpZu)["Magnitude"]
-                                    if wM_uz1HIv < NvQNZqmXMNq then
-                                        if not _1OUbnbM["aimbotThroughWall"] then
-                                            if not MU_m1UmlXXDZ.CastAimRay(INI0HMZub1w) then
-                                                continue
-                                            end
-                                        end
-                                        NvQNZqmXMNq = wM_uz1HIv
-                                        uUovuvN0b = INI0HMZub1w
-                                    end
-                                end
-                            end
-                        end
-                    end
-                end
-                return uUovuvN0b
-            end
-            MU_m1UmlXXDZ.bIMHzDvqolp = false
-            M_QbbvZ0IU["InputBegan"]:Connect(function(Q1QnzZQb1zbv, qQmwlW1wIpqDIo)
-                if qQmwlW1wIpqDIo then
-                    return
-                end
-                if Q1QnzZQb1zbv["UserInputType"] == Enum["UserInputType"]["MouseButton2"] then
-                    MU_m1UmlXXDZ.bIMHzDvqolp = true
-                end
-            end)
-            M_QbbvZ0IU["InputEnded"]:Connect(function(QZlpZz1W1WZ)
-                if QZlpZz1W1WZ["UserInputType"] == Enum["UserInputType"]["MouseButton2"] then
-                    MU_m1UmlXXDZ.bIMHzDvqolp = false
-                end
-            end)
-            WwNbnqHIQwppl["RenderStepped"]:Connect(function()
-                if _1OUbnbM["aimbotFovCircle"] then
-                else
-                    MU_m1UmlXXDZ._MxozpXMIWOWIX["Visible"] = false
-                end
-                if not _1OUbnbM["aimbotEnabled"] or not MU_m1UmlXXDZ.bIMHzDvqolp then
-                    MU_m1UmlXXDZ.RemoveAimLaser()
-                    return
-                end
-                local MlwoxuO = wxl1Uo1UbDnnb["CurrentCamera"]
-                local oWvXXxIvl = MU_m1UmlXXDZ.FindAimTarget()
-                if not oWvXXxIvl then
-                    MU_m1UmlXXDZ.RemoveAimLaser()
-                    return
-                end
-                local _zHwp10OuN = oWvXXxIvl["Position"]
-                if _1OUbnbM["aimbotPredict"] then
-                    _zHwp10OuN = _zHwp10OuN + (oWvXXxIvl["AssemblyLinearVelocity"] * _1OUbnbM["aimbotPredictStrength"])
-                end
-                local bnDHIMuD = _zHwp10OuN
-                local vlUnlp_wD, uHuI1m111 = MlwoxuO["WorldToViewportPoint"](MlwoxuO, _zHwp10OuN)
-                if uHuI1m111 then
-                    local Qqm_0b1MH0Ovx = Vector2["new"](vlUnlp_wD["X"] + (_1OUbnbM["aimbotOffsetX"] or 0), vlUnlp_wD["Y"] + (_1OUbnbM["aimbotOffsetY"] or 0))
-                    local wuqIQMmmWz = MlwoxuO["ViewportPointToRay"](MlwoxuO, Qqm_0b1MH0Ovx["X"], Qqm_0b1MH0Ovx["Y"])
-                    local oDN0DWp1loIM = (_zHwp10OuN - MlwoxuO["CFrame"]["Position"])["Magnitude"]
-                    bnDHIMuD = wuqIQMmmWz["Origin"] + (wuqIQMmmWz["Direction"] * oDN0DWp1loIM)
-                end
-                if _1OUbnbM["aimbotLaser"] then
-                    local pnNbnqw = MU_m1UmlXXDZ.GetAimOrigin()
-                    if pnNbnqw then
-                        MU_m1UmlXXDZ.CreateAimLaser(pnNbnqw, _zHwp10OuN)
-                    end
-                else
-                    MU_m1UmlXXDZ.RemoveAimLaser()
-                end
-                local _q_WbzxvUM = CFrame["new"](MlwoxuO["CFrame"]["Position"], _zHwp10OuN)
-                MlwoxuO["CFrame"] = MlwoxuO["CFrame"]:Lerp(_q_WbzxvUM, _1OUbnbM["aimbotStrength"])
-            end)
-            function MU_m1UmlXXDZ.FindMobileControl()
-                local OxZQwDlI_M = Q_qlzpNO1["FindFirstChild"](Q_qlzpNO1, "PlayerGui")
-                for buuo1Z1HvuZXm in string["gmatch"]("Survivor-mob.Controls.Gui-mob", "[^%.]+") do
-                    OxZQwDlI_M = OxZQwDlI_M and OxZQwDlI_M["FindFirstChild"](OxZQwDlI_M, buuo1Z1HvuZXm)
-                end
-                return OxZQwDlI_M
-            end
-            task["spawn"](function()
-                local pum1O = nil
-                local BnQZQ = nil
-                while true do
-                    task["wait"](1)
-                    local uZwM0XwbNUlwq = MU_m1UmlXXDZ.FindMobileControl()
-                    if not uZwM0XwbNUlwq then
-                        pum1O = nil
-                        continue
-                    end
-                    if uZwM0XwbNUlwq ~= pum1O then
-                        pum1O = uZwM0XwbNUlwq
-                        if BnQZQ then
-                            BnQZQ["Disconnect"](BnQZQ)
-                            BnQZQ = nil
-                        end
-                        uZwM0XwbNUlwq["InputBegan"]:Connect(function(Dpn0zQzp)
-                            if Dpn0zQzp["UserInputType"] == Enum["UserInputType"]["Touch"] or Dpn0zQzp["UserInputType"] == Enum["UserInputType"]["MouseButton2"] then
-                                MU_m1UmlXXDZ.bIMHzDvqolp = true
-                            end
-                        end)
-                        uZwM0XwbNUlwq["InputEnded"]:Connect(function(HHWNw0lbn)
-                            if HHWNw0lbn["UserInputType"] == Enum["UserInputType"]["Touch"] or HHWNw0lbn["UserInputType"] == Enum["UserInputType"]["MouseButton2"] then
-                                MU_m1UmlXXDZ.bIMHzDvqolp = false
-                            end
-                        end)
-                    end
                 end
             end)
             getgenv()["VD"] = getgenv()["VD"] or {}
@@ -43557,28 +43006,133 @@ function RunMainScript()
                 if _G.Nexara_VD_SetConfig then _G.Nexara_VD_SetConfig("AutoParry_Skill_ChainsawDash", value == true) end
             end,
         })
-        vXmuDWUpu:AddCheckbox("SilentAimEnabled", {
-            ["Text"] = "เล็งเงียบ",
-            ["Default"] = uMvUXlzW["Enabled"],
-            ["Callback"] = function(IHDMODHxvpM)
-                uMvUXlzW["Enabled"] = IHDMODHxvpM
-                if uMvUXlzW["SyncNexara"] then uMvUXlzW["SyncNexara"]() end
-            end,
-        })
-        vXmuDWUpu:AddDropdown("SilentAimTargetType", {
-            ["Values"] = { "ฆาตกร", "ผู้รอดชีวิต", "ซอมบี้" },
-            ["Default"] = 1,
-            ["Multi"] = false,
-            ["Text"] = "เลือกเป้าหมาย",
-            ["Callback"] = function(vu1QOup)
-                uMvUXlzW["TargetType"] = ({
-                    ["ฆาตกร"] = "Killer",
-                    ["ผู้รอดชีวิต"] = "Survivor",
-                    ["ซอมบี้"] = "Zombie",
-                })[vu1QOup] or "Killer"
-                if uMvUXlzW["SyncNexara"] then uMvUXlzW["SyncNexara"]() end
-            end,
-        })
+        do -- VOID: Twist of Fate controls (Nexara backend: Silent Aim / Aimbot / Wall Check / FOV / Smoothness / Laser)
+            local function tofCfg(key, fallback)
+                local cfg = _G.Nexara_VD_Config
+                local value = cfg and cfg[key]
+                if value == nil then return fallback end
+                return value
+            end
+            local function tofSet(key, value)
+                if _G.Nexara_VD_SetConfig then _G.Nexara_VD_SetConfig(key, value) end
+            end
+            local function tofRefresh(source)
+                local tofCombat = _G.Nexara_VD_TofCombat
+                if tofCombat and tofCombat.SyncFovWithAimbot then pcall(tofCombat.SyncFovWithAimbot, source) end
+                if _G.Nexara_VD_RefreshNamecall then pcall(_G.Nexara_VD_RefreshNamecall) end
+            end
+            -- โหมดยิงของ Nexara: Legit = ชาร์จปกติ, Semi-Legit = ชาร์จเร็ว, Instant = ยิงทันทีไม่ต้องรอชาร์จ
+            local tofShootModes = {
+                { "ปกติ (ต้องชาร์จ)", "Legit" },
+                { "ชาร์จเร็ว (Semi-Legit)", "Semi-Legit" },
+                { "ยิงทันที ไม่ต้องรอชาร์จ (Instant)", "Instant" },
+            }
+            local tofShootLabels, tofShootDefault = {}, tofShootModes[1][1]
+            for _, entry in ipairs(tofShootModes) do
+                tofShootLabels[#tofShootLabels + 1] = entry[1]
+                if entry[2] == tofCfg("Tof_ShootMode", "Legit") then tofShootDefault = entry[1] end
+            end
+            TofBox:AddDropdown("TofShootMode", {
+                ["Text"] = "โหมดยิง",
+                ["Values"] = tofShootLabels,
+                ["Default"] = tofShootDefault,
+                ["Multi"] = false,
+                ["Callback"] = function(label)
+                    for _, entry in ipairs(tofShootModes) do
+                        if entry[1] == label then
+                            tofSet("Tof_ShootMode", entry[2])
+                            local tofCombat = _G.Nexara_VD_TofCombat
+                            if tofCombat and tofCombat.ApplyShootMode then pcall(tofCombat.ApplyShootMode) end
+                            tofRefresh("ShootMode")
+                            break
+                        end
+                    end
+                end,
+            })
+            TofBox:AddCheckbox("TofSilentAim", {
+                ["Text"] = "เล็งเงียบ (Silent Aim)",
+                ["Default"] = tofCfg("Tof_SilentAim", false) == true,
+                ["Callback"] = function(value)
+                    tofSet("Tof_SilentAim", value == true)
+                    tofRefresh("SilentAim")
+                end,
+            })
+            TofBox:AddCheckbox("TofAimbot", {
+                ["Text"] = "ล็อคเป้า (Aimbot)",
+                ["Default"] = tofCfg("Tof_Aimbot", false) == true,
+                ["Callback"] = function(value)
+                    tofSet("Tof_Aimbot", value == true)
+                    tofRefresh("Aimbot")
+                end,
+            })
+            TofBox:AddCheckbox("TofWallCheck", {
+                ["Text"] = "เช็คกำแพง (Wall Check)",
+                ["Default"] = tofCfg("Tof_WallCheck", true) ~= false,
+                ["Callback"] = function(value)
+                    tofSet("Tof_WallCheck", value == true)
+                end,
+            })
+            TofBox:AddCheckbox("TofShowFOV", {
+                ["Text"] = "วง FOV (ใช้ตอนล็อคเป้า ไม่ใช่เล็งเงียบ)",
+                ["Default"] = tofCfg("Tof_ShowFOV", false) == true,
+                ["Callback"] = function(value)
+                    tofSet("Tof_ShowFOV", value == true)
+                    if value ~= true then
+                        local tofCombat = _G.Nexara_VD_TofCombat
+                        if tofCombat and tofCombat.SetTofFovVisible then pcall(tofCombat.SetTofFovVisible, false) end
+                    end
+                end,
+            })
+            TofBox:AddSlider("TofFOVRadius", {
+                ["Text"] = "รัศมี FOV",
+                ["Default"] = math.clamp(tonumber(tofCfg("Tof_FOV", 250)) or 250, 50, 600),
+                ["Min"] = 50,
+                ["Max"] = 600,
+                ["Rounding"] = 0,
+                ["Callback"] = function(value)
+                    tofSet("Tof_FOV", tonumber(value) or 250)
+                end,
+            })
+            -- ค่า Smoothness ของ Nexara ใช้เป็นตัวคูณ dt ตอน Lerp กล้อง: ค่ามาก = ล็อคไว/แรง, ค่าน้อย = เนียน/ช้า
+            TofBox:AddSlider("TofSmoothness", {
+                ["Text"] = "ความเนียน (1 = เนียนช้า, 30 = ไวแรง)",
+                ["Default"] = math.clamp(tonumber(tofCfg("Tof_AimbotSmooth", 10)) or 10, 1, 30),
+                ["Min"] = 1,
+                ["Max"] = 30,
+                ["Rounding"] = 0,
+                ["Callback"] = function(value)
+                    tofSet("Tof_AimbotSmooth", math.clamp(tonumber(value) or 10, 1, 30))
+                end,
+            })
+            TofBox:AddCheckbox("TofLaser", {
+                ["Text"] = "เลเซอร์วิถีกระสุน (Laser Tracer)",
+                ["Default"] = tofCfg("Tof_Laser", false) == true,
+                ["Callback"] = function(value)
+                    tofSet("Tof_Laser", value == true)
+                end,
+            })
+            TofBox:AddSlider("TofLaserSize", {
+                ["Text"] = "ขนาดเลเซอร์",
+                ["Default"] = math.clamp(tonumber(tofCfg("Tof_LaserSize", 11)) or 11, 3, 80),
+                ["Min"] = 3,
+                ["Max"] = 80,
+                ["Rounding"] = 0,
+                ["Callback"] = function(value)
+                    tofSet("Tof_LaserSize", tonumber(value) or 11)
+                end,
+            })
+            TofBox:AddSlider("TofLaserDuration", {
+                ["Text"] = "ระยะเวลาเลเซอร์",
+                ["Default"] = math.clamp(math.floor((tonumber(tofCfg("Tof_LaserDuration", 0.6)) or 0.6) * 1000 + 0.5), 100, 2000),
+                ["Min"] = 100,
+                ["Max"] = 2000,
+                ["Rounding"] = 0,
+                ["Suffix"] = " ms",
+                ["Callback"] = function(value)
+                    tofSet("Tof_LaserDuration", (tonumber(value) or 600) / 1000)
+                end,
+            })
+        end
         _W0nln:AddToggle("ShowCustomCursor", {
             ["Text"] = "เคอร์เซอร์กำหนดเอง",
             ["Default"] = true,
@@ -43939,56 +43493,6 @@ function RunMainScript()
                 ctx.Utility.SetClayMode(wDwwN_)
             end,
         })
-        QnuUXmzQ:AddCheckbox("aimbotEnabled", {
-            ["Text"] = "ล็อคเป้า",
-            ["Default"] = _1OUbnbM["aimbotEnabled"],
-            ["Callback"] = function(HDnlIom0ZI)
-                ctx.Combat.SetAimbotEnabled(HDnlIom0ZI)
-            end,
-        })
-        QnuUXmzQ:AddCheckbox("aimbotThroughWall", {
-            ["Text"] = "เช็คกำแพง",
-            ["Default"] = _1OUbnbM["aimbotThroughWall"],
-            ["Callback"] = function(_wbwDwxOmN)
-                ctx.Combat.SetAimbotThroughWall(_wbwDwxOmN)
-            end,
-        })
-        QnuUXmzQ:AddCheckbox("aimbotPredict", {
-            ["Text"] = "การทำนาย/เคลื่อนที่",
-            ["Default"] = _1OUbnbM["aimbotPredict"],
-            ["Callback"] = function(MHlqmHQQl1)
-                ctx.Combat.SetAimbotPrediction(MHlqmHQQl1)
-            end,
-        })
-        QnuUXmzQ:AddDropdown("aimbotTargetMode", {
-            ["Values"] = { "ฆาตกร", "ผู้รอดชีวิต", "SCP" },
-            ["Default"] = 1,
-            ["Multi"] = false,
-            ["Text"] = "เป้าหมายเล็งอัตโนมัติ",
-            ["Callback"] = function(ponomOIuqH)
-                ctx.Combat.SetAimbotTargetMode(ponomOIuqH)
-            end,
-        })
-        QnuUXmzQ:AddSlider("aimbotFOV", {
-            ["Text"] = "ระยะวงมุมมอง",
-            ["Default"] = _1OUbnbM["aimbotFOV"],
-            ["Min"] = 50,
-            ["Max"] = 600,
-            ["Rounding"] = 0,
-            ["Callback"] = function(oznmXX1xDZmU)
-                ctx.Combat.SetAimbotFOV(oznmXX1xDZmU)
-            end,
-        })
-        QnuUXmzQ:AddSlider("aimbotStrength", {
-            ["Text"] = "ดูด ล็อค",
-            ["Default"] = _1OUbnbM["aimbotStrength"],
-            ["Min"] = 0.1,
-            ["Max"] = 1,
-            ["Rounding"] = 2,
-            ["Callback"] = function(BZuH01uzW0Wn)
-                ctx.Combat.SetAimbotStrength(BZuH01uzW0Wn)
-            end,
-        })
         -- Hook Counter: แสดงจำนวนครั้งที่ผู้เล่นถูกแขวนตะขอบนไอคอน Survivor
         local ZeroHookCounterState = { Enabled = false, Connection = nil }
         local function ZeroHookCounterFindPlayer(displayedName)
@@ -44241,11 +43745,25 @@ function RunMainScript()
             end
             local size = _1OUbnbM["RADAR_Size"] or 170
             local range = math.max(25, _1OUbnbM["RADAR_Range"] or 250)
-            ZeroRadar.Frame.Size = UDim2.fromOffset(size, size)
-            ZeroRadar.Frame.BackgroundTransparency = 1 - (_1OUbnbM["RADAR_Transparency"] or 0.2)
-            local rangeLabel = ZeroRadar.Frame:FindFirstChild("Range")
-            if rangeLabel then
-                rangeLabel.Text = "Range: " .. tostring(range)
+            if ZeroRadar._cacheFrame ~= ZeroRadar.Frame then   -- สร้างเรดาร์ใหม่ = ล้างค่าที่จำไว้
+                ZeroRadar._cacheFrame = ZeroRadar.Frame
+                ZeroRadar._lastSize, ZeroRadar._lastBg, ZeroRadar._lastRange = nil, nil, nil
+            end
+            if ZeroRadar._lastSize ~= size then
+                ZeroRadar._lastSize = size
+                ZeroRadar.Frame.Size = UDim2.fromOffset(size, size)
+            end
+            local radarBg = 1 - (_1OUbnbM["RADAR_Transparency"] or 0.2)
+            if ZeroRadar._lastBg ~= radarBg then
+                ZeroRadar._lastBg = radarBg
+                ZeroRadar.Frame.BackgroundTransparency = radarBg
+            end
+            if ZeroRadar._lastRange ~= range then
+                ZeroRadar._lastRange = range
+                local rangeLabel = ZeroRadar.Frame:FindFirstChild("Range")
+                if rangeLabel then
+                    rangeLabel.Text = "Range: " .. tostring(range)
+                end
             end
             for _, dot in ipairs(ZeroRadar.PlayerDots) do
                 dot.Visible = false
@@ -44334,7 +43852,13 @@ function RunMainScript()
             if _1OUbnbM["RADAR_Enabled"] then
                 ZeroRadarUpdate()
                 if not ZeroRadar.Connection then
-                    ZeroRadar.Connection = WwNbnqHIQwppl.Heartbeat:Connect(ZeroRadarUpdate)
+                    ZeroRadar._acc = 0
+                    ZeroRadar.Connection = WwNbnqHIQwppl.Heartbeat:Connect(function(dt)   -- 30 Hz พอสำหรับจุดบนเรดาร์
+                        ZeroRadar._acc = ZeroRadar._acc + (dt or 0)
+                        if ZeroRadar._acc < 1 / 30 then return end
+                        ZeroRadar._acc = 0
+                        ZeroRadarUpdate()
+                    end)
                 end
             else
                 if ZeroRadar.Connection then
@@ -44467,7 +43991,7 @@ function RunMainScript()
             end,
         })
         MU_m1UmlXXDZ.owXHxWbmZx = OnOquOxzu["info"]:AddLeftGroupbox("ข้อมูล", "info")
-        MU_m1UmlXXDZ.owXHxWbmZx:AddLabel("เวอร์ชัน : 1.0.0")
+        MU_m1UmlXXDZ.owXHxWbmZx:AddLabel("เวอร์ชัน : 1.0.1")
         MU_m1UmlXXDZ.owXHxWbmZx:AddLabel("สคริปต์ : NovaHub")
         MU_m1UmlXXDZ.owXHxWbmZx:AddLabel("เกม : Violence District")
         MU_m1UmlXXDZ.owXHxWbmZx:AddLabel("ยังเป็นรุ่น เบต้า อยู่นะครับ")
@@ -44929,28 +44453,6 @@ function RunMainScript()
         end
         ctx.Combat.SetFlashlightAimlockSmooth = function(value)
             _1OUbnbM["aimlockFlashlightSmooth"] = tonumber(value) or 0.5
-        end
-        ctx.Combat.SetAimbotEnabled = function(value)
-            _1OUbnbM["aimbotEnabled"] = value == true
-        end
-        ctx.Combat.SetAimbotThroughWall = function(value)
-            _1OUbnbM["aimbotThroughWall"] = value == true
-        end
-        ctx.Combat.SetAimbotPrediction = function(value)
-            _1OUbnbM["aimbotPredict"] = value == true
-        end
-        ctx.Combat.SetAimbotTargetMode = function(value)
-            _1OUbnbM["aimbotTargetMode"] = ({
-                ["ฆาตกร"] = "Killer",
-                ["ผู้รอดชีวิต"] = "Survivor",
-                ["SCP"] = "SCP",
-            })[value] or "Killer"
-        end
-        ctx.Combat.SetAimbotFOV = function(value)
-            _1OUbnbM["aimbotFOV"] = tonumber(value) or 300
-        end
-        ctx.Combat.SetAimbotStrength = function(value)
-            _1OUbnbM["aimbotStrength"] = tonumber(value) or 0.5
         end
         ctx.Audio.SetId = function(value)
             local id = tostring(value or ""):match("%d+")
